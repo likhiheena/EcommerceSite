@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .box {
+            background: white;
+            padding: 30px;
+            width: 320px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #msg {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>Login</h2>
+<input type="text" id="email" placeholder="Enter Email" />
+<input type="password" id="password" placeholder="Enter Password" />
+<button onclick="loginUser()">Login</button>
+<br><br>
+    Add New Account <a href="Signup.html">Sign Up</a>
+    <p id="msg"></p>
+</div>
+<script>
+    function loginUser(){
+
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+    fetch("https://localhost:44345/api/Login/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            userEmail: email,
+            password: password
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log("LOGIN SUCCESS:", data);  
+        localStorage.setItem("userId", data.id);
+        localStorage.setItem("role", data.role);
+        localStorage.setItem("token", data.token);
+        
+        console.log("SAVED USERID:", localStorage.getItem("userId"));
+
+        if(data.role === "User"){
+            window.location.href = "HomeofUser.html";
+        } else {
+            window.location.href = "admin.html";
+        }
+    })
+    .catch(err => {
+        console.log("LOGIN ERROR:", err);
+        alert("Login failed");
+    });
+}
+</script>
+</body>
+</html>

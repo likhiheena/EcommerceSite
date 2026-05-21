@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cart</title>
+<style>
+body{
+    font-family:'Segoe UI';
+    background:#eef2f7;
+    margin:0;
+}
+
+.container{
+    max-width:900px;
+    margin:40px auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+h2{text-align:center;}
+
+.item{
+    display:flex;
+    gap:20px;
+    align-items:center;
+    padding:15px 0;
+    border-bottom:1px solid #eee;
+}
+
+.item img{
+    width:80px;
+    height:80px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.details{flex:1;}
+
+.qty button{
+    padding:5px 10px;
+    margin:0 5px;
+    border:none;
+    background:#0f172a;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.remove{
+    background:#ef4444;
+    color:white;
+    border:none;
+    padding:8px 10px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.total{
+    text-align:right;
+    font-size:20px;
+    margin-top:15px;
+}
+
+.primary{
+    width:100%;
+    padding:12px;
+    background:#0f172a;
+    color:white;
+    border:none;
+    border-radius:10px;
+    margin-top:15px;
+    cursor:pointer;
+}
+
+.checkout{
+    display:none;
+    margin-top:20px;
+    padding:20px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    background:#fafafa;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+#selectedAddressBox{
+    background:#f1f5f9;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.coupon-btn{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    color:white;
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>My Cart </h2>
+
+<div id="cart-items"></div>
+<div id="total" class="total"></div>
+
+<button class="primary" onclick="openCheckout()">Proceed to Checkout</button>
+
+<div class="checkout" id="checkoutBox">
+
+<h3>Checkout</h3>
+
+<div id="summary"></div>
+
+<label>Select Address</label>
+<select id="addressList" onchange="showSelectedAddress()"></select>
+ 
+<div id="selectedAddressBox">
+    <h4>Selected Address</h4>
+    <p id="selectedAddressText">No address selected</p>
+</div>
+
+<button class="coupon-btn" onclick="showNewAddressForm()">➕ Add New Address</button>
+
+<div id="newAddressBox" style="display:none;">
+    <input type="text" id="newAddress" placeholder="Enter New Address">
+    <input type="text" id="newPhone" placeholder="Enter Phone Number">
+
+    <div style="display:flex; gap:10px;">
+        <button class="primary" onclick="saveNewAddress()">Save Address</button>
+        <button class="remove" onclick="cancelAddress()">Cancel</button>
+    </div>
+</div>
+<select id="payment">
+<option>COD</option>
+<option>NetBanking</option>
+</select>
+
+<input list="couponOptions" id="couponInput" placeholder="Select or Enter Coupon Code">
+<datalist id="couponOptions"></datalist>
+<button class="coupon-btn" onclick="applyCoupon()">🎁 Apply Coupon</button>
+
+<p id="discountMsg"></p>
+
+<h3 id="finalPrice"></h3>
+
+<button class="primary" onclick="placeOrder()">Place Order</button>
+</div>
+</div>
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let discount = 0;
+const userId = localStorage.getItem("userId");
+let userAddresses = [];
+
+/* CART */
+function renderCart(){
+    let box = document.getElementById("cart-items");
+    box.innerHTML="";
+    let total = 0;
+
+    cart.forEach((item,i)=>{
+        total += item.price * item.quantity;
+
+        box.innerHTML += `
+        <div class="item">
+            <img src="${item.image}">
+            <div class="details">
+                <h3>${item.name}</h3>
+                <p>₹${item.price}</p>
+            </div>
+        </div>`;
+    });
+
+    document.getElementById("total").innerText = "Total: ₹" + total;
+}
+renderCart();
+
+/* CHECKOUT */
+function openCheckout(){
+    let sum="";
+    let total=0;
+
+    cart.forEach(i=>{
+        sum+=`<p>${i.name} x ${i.quantity} = ₹${i.price*i.quantity}</p>`;
+        total+=i.price*i.quantity;
+    });
+
+    document.getElementById("summary").innerHTML=sum;
+    document.getElementById("finalPrice").innerText="Total: ₹"+(total-discount);
+    document.getElementById("checkoutBox").style.display="block";
+}
+/* LOAD ADDRESSES */
+// function loadUserDetails(){
+//     fetch(`https://localhost:44345/api/UserAddress/user/${userId}`)
+//     .then(r=>r.json())
+//     .then(data=>{
+//         userAddresses = data;
+
+//         let dropdown = document.getElementById("addressList");
+//         dropdown.innerHTML = `<option value="">-- Select Address --</option>`;
+
+//         data.forEach((a,i)=>{
+//             dropdown.innerHTML += `<option value="${i}">${a.address} (${a.phone})</option>`;
+//         });
+//         if(data.length>0){
+//             dropdown.value = 0;
+//             showSelectedAddress();
+//         }
+//     });
+// }
+function cancelAddress(){
+    document.getElementById("newAddressBox").style.display = "none";
+    document.getElementById("newAddress").value = "";
+    document.getElementById("newPhone").value = "";
+}
+function loadUserDetails(){
+    fetch(`https://localhost:44345/api/UserAddress/user/${userId}`)
+    .then(r=>r.json())
+    .then(data=>{
+        userAddresses = data;
+        let dropdown = document.getElementById("addressList");
+        dropdown.innerHTML = `<option value="">-- Select Address --</option>`;
+
+        data.forEach((a,i)=>{
+            dropdown.innerHTML += `<option value="${i}">${a.address}</option>`;
+        });
+
+        if(data.length>0){
+            dropdown.value = 0;
+            showSelectedAddress();
+        }
+    });
+}
+
+/* SHOW SELECTED ADDRESS */
+function showSelectedAddress(){
+    let index = document.getElementById("addressList").value;
+
+    if(index===""){
+        document.getElementById("selectedAddressText").innerHTML = "No address selected";
+        return;
+    }
+
+    let a = userAddresses[index];
+
+    document.getElementById("selectedAddressText").innerHTML = `
+        <b>Address:</b> ${a.address} <br>
+        <b>Phone:</b> ${a.phone}
+    `;
+}
+/* SAVE ADDRESS */
+// function saveNewAddress(){
+//     let addr = document.getElementById("newAddress").value;
+//     let phone = document.getElementById("newPhone").value;
+//     fetch("https://localhost:44345/api/UserAddress/add",{
+//         method:"POST",
+//         headers:{ "Content-Type":"application/json" },
+//         body: JSON.stringify({
+//             userId: parseInt(userId),
+//             address: addr,
+//             phone: phone
+//         })
+//     })
+//     .then(()=>{ alert("Saved "); loadUserDetails(); });
+// }
+function saveNewAddress(){
+    let addr = document.getElementById("newAddress").value.trim();
+    let phone = document.getElementById("newPhone").value.trim();
+    if(addr === "" || phone === ""){
+        alert("Please enter address and phone number");
+        return;
+    }
+    fetch("https://localhost:44345/api/UserAddress/add",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({
+            userId: parseInt(userId),
+            address: addr,
+            phone: phone
+        })
+    })
+    .then(()=>{ 
+        alert("Saved ✔"); 
+        loadUserDetails(); 
+    });
+}
+
+/* COUPON */
+// function loadCoupons(){
+//     fetch("https://localhost:44345/api/OrderOfCustomer/get-coupons")
+//     .then(r=>r.json())
+//     .then(data=>{
+//         let dropdown = document.getElementById("couponList");
+//         dropdown.innerHTML = `<option value="">-- Select Coupon --</option>`;
+
+//         data.forEach(c=>{
+//             let name = c.tokenName || c.token || c.code || c.name;
+//             let dis = c.discount || c.amount;
+
+//             dropdown.innerHTML += `<option value="${name}">
+//                 ${name} (${dis}% OFF)
+//             </option>`;
+//         });
+//     });
+// }
+
+function loadCoupons(){
+    fetch("https://localhost:44345/api/OrderOfCustomer/get-coupons")
+    .then(r=>r.json())
+    .then(data=>{
+        let list = document.getElementById("couponOptions");
+        list.innerHTML = "";
+
+        data.forEach(c=>{
+            let name = c.tokenName || c.token || c.code || c.name;
+            list.innerHTML += `<option value="${name}">`;
+        });
+    });
+}
+function showMsg(msg,color){
+    let el = document.getElementById("discountMsg");
+    el.innerText = msg;
+    el.style.color = color;
+}
+function applyCoupon(){
+  let code = document.getElementById("couponInput").value;
+    fetch(`https://localhost:44345/api/OrderOfCustomer/check-coupon/${code}`)
+    .then(r=>r.json())
+    .then(data=>{
+        let total = cart.reduce((s,i)=>s+i.price*i.quantity,0);
+        let dis = data.discount || data.amount;
+  
+        discount = (total * dis)/100;
+        showMsg(` ${data.discount}% Discount Applied`, "green");
+        document.getElementById("finalPrice").innerText="Final: ₹"+(total-discount);
+    }).catch(()=>{
+        discount = 0;
+        showMsg(" Invalid Coupon", "red");
+    });
+}
+/* PLACE ORDER */
+function placeOrder(){
+    let index = document.getElementById("addressList").value;
+    let a = userAddresses[index];
+
+    fetch("https://localhost:44345/api/OrderOfCustomer/fromcart",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({
+            userId: parseInt(userId),
+            items: cart,
+            couponCode: document.getElementById("couponInput").value
+        })
+    })
+    .then(()=>{
+        alert("Order Placed ✔");
+        localStorage.removeItem("cart");
+        window.location.href="orders.html";
+    });
+}
+function showNewAddressForm(){
+    document.getElementById("newAddressBox").style.display="block";
+}
+loadUserDetails();
+loadCoupons();
+
+</script>
+
+</body>
+</html>

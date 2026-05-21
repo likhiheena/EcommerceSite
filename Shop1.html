@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shop</title>
+</head>
+<body>
+
+<h2>Welcome to the Shop</h2>
+<button onclick="logout()">Logout</button>
+
+<p id="shopMsg"></p>
+
+<script>
+// Protect Shop Page
+const role = localStorage.getItem("role");
+if (role !== "User") {
+    alert("Access Denied!");
+    window.location.href = "login.html";
+}
+
+// Logout
+function logout() {
+    localStorage.clear();
+    window.location.href = "login.html";
+}
+
+// Example: fetch products
+function loadProducts() {
+    const token = localStorage.getItem("token");
+    fetch("https://localhost:44345/api/Products/get", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("shopMsg").innerText = "Products loaded: " + JSON.stringify(data);
+    })
+    .catch(err => console.log(err));
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>

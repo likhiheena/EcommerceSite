@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Product Details</title>
+<link rel="stylesheet" href="Style.css">
+
+<style>
+body{font-family:'Segoe UI';margin:0;background:#eef2f7;}
+
+/* NAVBAR */
+.navbar{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:15px 30px;background:#0f172a;color:white;
+}
+.logo{font-size:22px;font-weight:bold;}
+.nav-links{display:flex;gap:20px;list-style:none;}
+.nav-links a{color:white;text-decoration:none;}
+.icons a{margin-left:15px;color:white;font-size:20px;}
+
+.container{display:flex;gap:50px;padding:40px;}
+
+/* LEFT */
+.left{width:45%;}
+.main-box{
+    height:420px;background:white;border-radius:20px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+    overflow:hidden;
+}
+.main-box img{
+    width:100%;height:100%;object-fit:contain;
+    transition:0.4s;
+}
+.main-box:hover img{transform:scale(1.15);}
+
+.thumbs{display:flex;gap:10px;margin-top:15px;}
+.thumbs img{
+    width:75px;height:75px;border-radius:10px;cursor:pointer;
+    border:2px solid transparent;
+}
+.thumbs img:hover{border:2px solid #0f172a;}
+
+/* RIGHT */
+.right{
+    width:50%;background:white;padding:30px;border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+.price{font-size:26px;color:#16a34a;margin:10px 0;}
+.stock{font-weight:bold;margin:10px 0;}
+.low{color:orange;} .out{color:red;}
+
+.qty{margin-top:15px;}
+.qty button{padding:8px 12px;}
+
+.btn{
+    width:100%;padding:12px;margin-top:15px;border:none;
+    border-radius:12px;font-size:16px;cursor:pointer;
+}
+.cart{background:#0f172a;color:white;}
+.buy{background:#f59e0b;color:white;}
+.wish{background:#ef4444;color:white;}
+
+/* RECOMMEND */
+.recommend{padding:40px;}
+.grid{display:flex;gap:20px;flex-wrap:wrap;}
+.card{
+    width:180px;background:white;padding:10px;border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);cursor:pointer;
+}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:10px;}
+
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">LIKHI</div>
+    <ul class="nav-links">
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="Categories.html">Categories</a></li>
+        <li><a href="orders.html">Orders</a></li>
+        <li><a href="profile.html">Profile</a></li>
+    </ul>
+    <div class="icons">
+        <a href="chatbot.html">💬</a>
+        <a href="Addtocart.html">🛒</a>
+        <a href="wishlist.html">❤️</a>
+    </div>
+</nav>
+
+<div class="container">
+
+<div class="left">
+    <div class="main-box">
+        <img id="mainImg">
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+</div>
+
+<div class="right">
+    <h2 id="name"></h2>
+    <div id="price" class="price"></div>
+    <div id="stock" class="stock"></div>
+    <p id="desc"></p>
+
+    <div class="qty">
+        <button onclick="changeQty(-1)">-</button>
+        <span id="qty">1</span>
+        <button onclick="changeQty(1)">+</button>
+    </div>
+
+    <button class="btn cart" onclick="addToCart()" id="cartBtn">Add to Cart 🛒</button>
+    <!-- <button class="btn buy" onclick="buyNow()">Buy Now ⚡</button> -->
+    <button class="btn wish" onclick="addWishlist()">❤️ Wishlist</button>
+</div>
+
+</div>
+
+<!-- RECOMMENDATIONS -->
+<div class="recommend">
+    <h2>Recommended for You</h2>
+    <div id="recommend" class="grid"></div>
+</div>
+
+<script>
+const id = new URLSearchParams(window.location.search).get("id");
+const userId = localStorage.getItem("userId");
+
+let product, stock=0, qty=1;
+
+fetch(`https://localhost:44345/api/Products/${id}`)
+.then(r=>r.json())
+.then(p=>{
+    product=p;
+
+    document.getElementById("name").innerText=p.productName;
+    document.getElementById("price").innerText="₹"+p.price;
+    document.getElementById("desc").innerText=p.description||"";
+    document.getElementById("mainImg").src=p.imageUrl;
+
+    document.getElementById("thumbs").innerHTML=[p.imageUrl,p.imageUrl]
+    .map(i=>`<img src="${i}" onclick="changeImage('${i}')">`).join("");
+
+    loadStock(p.productId);
+    trackView(p.productId);
+    loadRecommend();
+});
+
+function changeImage(src){document.getElementById("mainImg").src=src;}
+
+function loadStock(pid){
+fetch(`https://localhost:44345/api/Inventory/${pid}`)
+.then(r=>r.json())
+.then(d=>{stock=d?.itemInstock??0;updateStock();});}
+
+function updateStock(){
+let s=document.getElementById("stock");
+if(stock==0){s.innerText="Out of Stock";s.className="stock out";}
+else if(stock<10){s.innerText="Only "+stock+" left";s.className="stock low";}
+else{s.innerText="In Stock";}}
+
+function changeQty(v){qty+=v;if(qty<1)qty=1;if(qty>stock)qty=stock;document.getElementById("qty").innerText=qty;}
+function addToCart(){
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+let item=cart.find(x=>x.productId===product.productId);
+if(item)item.quantity+=qty;else cart.push({
+    productId: product.productId,
+    name: product.productName,     // FIX NAME
+    price: product.price,
+    image: product.imageUrl,       //  FIX IMAGE
+    quantity: qty
+});
+localStorage.setItem("cart",JSON.stringify(cart));
+alert("Added to cart");}
+
+function addWishlist(){
+let list=JSON.parse(localStorage.getItem("wishlist"))||[];
+if(!list.find(x=>x.productId===product.productId))list.push(product);
+localStorage.setItem("wishlist",JSON.stringify(list));
+alert("Added to wishlist");}
+
+// TRACK USER
+function trackView(pid){
+if(!userId) return;
+fetch("https://localhost:44345/api/UserAction",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({userId:parseInt(userId),productId:pid,actionType:"VIEW"})
+});}
+
+// RECOMMEND
+function loadRecommend(){
+if(!userId) return;
+fetch(`https://localhost:44345/api/UserAction/recommend/${userId}`)
+.then(r=>r.json())
+.then(data=>{
+    document.getElementById("recommend").innerHTML=
+    data.map(p=>`
+    <div class="card" onclick="go(${p.productId})">
+        <img src="${p.imageUrl}">
+        <p>${p.productName}</p>
+        <p>₹${p.price}</p>
+    </div>`).join("");
+});}
+
+function go(id){window.location.href="Product-detail.html?id="+id;}
+</script>
+
+</body>
+</html>

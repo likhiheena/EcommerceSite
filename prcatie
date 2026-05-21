@@ -1,0 +1,440 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+<title>Cart</title>
+
+<style>
+body{
+    font-family:'Segoe UI';
+    background:#eef2f7;
+    margin:0;
+}
+
+.container{
+    max-width:900px;
+    margin:40px auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+h2{text-align:center;}
+
+.item{
+    display:flex;
+    gap:20px;
+    align-items:center;
+    padding:15px 0;
+    border-bottom:1px solid #eee;
+}
+
+.item img{
+    width:80px;
+    height:80px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.details{flex:1;}
+
+.qty button{
+    padding:5px 10px;
+    margin:0 5px;
+    border:none;
+    background:#0f172a;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.remove{
+    background:#ef4444;
+    color:white;
+    border:none;
+    padding:8px 10px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.total{
+    text-align:right;
+    font-size:20px;
+    margin-top:15px;
+}
+
+.primary{
+    width:100%;
+    padding:12px;
+    background:#0f172a;
+    color:white;
+    border:none;
+    border-radius:10px;
+    margin-top:15px;
+    cursor:pointer;
+}
+
+.primary:hover{
+    background:#1e293b;
+}
+
+.checkout{
+    display:none;
+    margin-top:20px;
+    padding:20px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    background:#fafafa;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+#discountMsg{
+    font-weight:bold;
+    margin-top:5px;
+}
+.coupon-btn{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    color:white;
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    box-shadow:0 5px 15px rgba(34,197,94,0.4);
+    transition:0.3s ease;
+}
+
+.coupon-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(34,197,94,0.6);
+    background:linear-gradient(135deg,#16a34a,#15803d);
+}
+
+.coupon-btn:active{
+    transform:scale(0.97);
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>My Cart 🛒</h2>
+
+<div id="cart-items"></div>
+<div id="total" class="total"></div>
+
+<button class="primary" onclick="openCheckout()">Proceed to Checkout</button>
+
+<div class="checkout" id="checkoutBox">
+<h3>Checkout</h3>
+
+<div id="summary"></div>
+
+<!-- Address Selection -->
+<label>Select Address</label>
+<select id="addressList"></select>
+
+<button class="coupon-btn" onclick="showNewAddressForm()">
+    ➕ Add New Address
+</button>
+
+<div id="newAddressBox" style="display:none;">
+    <input type="text" id="newAddress" placeholder="Enter New Address">
+    <input type="text" id="newPhone" placeholder="Enter Phone Number">
+    <button class="primary" onclick="saveNewAddress()">Save Address</button>
+</div>
+
+<select id="payment">
+<option>COD</option>
+<option>NetBanking</option>
+</select>
+<!-- Coupon Dropdown -->
+<select id="couponList">
+<option value="">-- Select Coupon --</option>
+</select>
+
+
+<!-- Manual Coupon -->
+<input type="text" id="couponCode" placeholder="Or Enter Coupon Code">
+
+<button class="coupon-btn" onclick="applyCoupon()">
+    🎁 Apply Coupon
+</button>
+
+<p id="discountMsg"></p>
+
+<h3 id="finalPrice"></h3>
+
+<button class="primary" onclick="placeOrder()">Place Order</button>
+</div>
+</div>
+<script>
+    let userAddresses = [];
+function loadUserDetails(){
+    if(!userId) return;
+
+    fetch(`https://localhost:44345/api/UserAddress/user/${userId}`)
+    .then(r => r.json())
+    .then(data => {
+        console.log("Addresses:", data);
+
+        userAddresses = data;
+
+        let dropdown = document.getElementById("addressList");
+        dropdown.innerHTML = `<option value="">-- Select Address --</option>`;
+
+        data.forEach((a, i) => {
+            dropdown.innerHTML += `
+            <option value="${i}">
+                ${a.address} (${a.phone})
+            </option>`;
+        });
+
+        // auto select first
+        if(data.length > 0){
+            dropdown.value = 0;
+        }
+    })
+    .catch(err => {
+        console.log(err);
+        alert("Error loading addresses");
+    });
+}
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let discount = 0;
+const userId = localStorage.getItem("userId");
+
+function renderCart(){
+    let box = document.getElementById("cart-items");
+    box.innerHTML="";
+    let total = 0;
+
+    cart.forEach((item,i)=>{
+        total += item.price * item.quantity;
+
+        box.innerHTML += `
+        <div class="item">
+            <img src="${item.image}">
+
+            <div class="details">
+                <h3>${item.name}</h3>
+                <p>₹${item.price}</p>
+
+                <div class="qty">
+                    <button onclick="decQty(${i})">-</button>
+                    ${item.quantity}
+                    <button onclick="incQty(${i})">+</button>
+                </div>
+            </div>
+
+            <button class="remove" onclick="removeItem(${i})">Remove</button>
+        </div>`;
+    });
+
+    document.getElementById("total").innerText = "Total: ₹" + total;
+}
+renderCart();
+function incQty(i){cart[i].quantity++;update();}
+function decQty(i){if(cart[i].quantity>1){cart[i].quantity--;update();}}
+
+function removeItem(i){
+    cart.splice(i,1);
+    update();
+}
+function update(){
+    localStorage.setItem("cart",JSON.stringify(cart));
+    renderCart();
+}
+function openCheckout(){
+    let sum="";
+    let total=0;
+
+    cart.forEach(i=>{
+        sum+=`<p>${i.name} x ${i.quantity} = ₹${i.price*i.quantity}</p>`;
+        total+=i.price*i.quantity;
+    });
+
+    document.getElementById("summary").innerHTML=sum;
+    document.getElementById("finalPrice").innerText="Total: ₹"+(total-discount);
+    document.getElementById("checkoutBox").style.display="block";
+}
+
+// load coupons
+function loadCoupons(){
+    fetch("https://localhost:44345/api/OrderOfCustomer/get-coupons")
+    .then(r=>r.json())
+    .then(data=>{
+        console.log("API Data:", data); 
+        let dropdown = document.getElementById("couponList");
+
+        dropdown.innerHTML = `<option value="">-- Select Coupon --</option>`;
+        data.forEach(c=>{
+            dropdown.innerHTML += 
+            `<option value="${c.tokenName||c.token||c.code||c.Token}">
+                ${c.tokenName||c.token||c.code||c.Token} (${c.discount}% OFF)
+            </option>`;
+            // console.log(data);
+        });
+    })
+    .catch(err=>console.log(err));
+}
+
+/*  Load User Details */
+// function loadUserDetails(){
+//     if(!userId) return;
+
+//     fetch(`https://localhost:44345/api/User/${userId}`)
+//     .then(r=>r.json())
+//     .then(user=>{
+//         document.getElementById("address").value = user.address || "";
+//         document.getElementById("phone").value = user.phone || "";
+//     })
+//     .catch(err=>console.log(err));
+// }
+
+/*  Message UI */
+function showMsg(msg,color){
+    let el = document.getElementById("discountMsg");
+    el.innerText = msg;
+    el.style.color = color;
+}
+
+/* Apply Coupon */
+function applyCoupon(){
+    let inputCode = document.getElementById("couponCode").value;
+    let selectedCode = document.getElementById("couponList").value;
+    let code = inputCode || selectedCode;
+    if(!code){
+        showMsg("Please enter or select coupon", "red");
+        return;
+    }
+    fetch(`https://localhost:44345/api/OrderOfCustomer/check-coupon/${code}`)
+    .then(r=>r.json())
+    .then(data=>{
+        let total = cart.reduce((s,i)=>s+i.price*i.quantity,0);
+        discount = (total * data.discount) / 100;
+
+        showMsg(` ${data.discount}% Discount Applied`, "green");
+
+        document.getElementById("finalPrice").innerText =
+            "Final: ₹" + (total - discount);
+    })
+    .catch(()=>{
+        discount = 0;
+        showMsg(" Invalid Coupon", "red");
+    });
+}
+/*  Place Order */
+function placeOrder(){
+    if(!userId){
+        alert("Please login first");
+        window.location.href = "login.html";
+        return;
+    }
+    let selectedIndex = document.getElementById("addressList").value;
+
+if(selectedIndex === ""){
+    alert("Please select address");
+    return;
+}
+let selectedAddress = userAddresses[selectedIndex];
+
+let address = selectedAddress.address;
+let phone = selectedAddress.phone; let coupon = document.getElementById("couponCode").value 
+                 || document.getElementById("couponList").value;
+
+    if(!address || !phone){
+        alert("Please fill all details");
+        return;
+    }
+    let items = cart.map(i => ({
+        productId: i.productId,
+        quantity: i.quantity,
+        price: i.price
+    }));
+
+    fetch("https://localhost:44345/api/OrderOfCustomer/fromcart",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            userId: parseInt(userId),
+            items: items,
+            couponCode: coupon  
+        })
+    })
+    .then(r => r.json())
+    .then(()=>{
+        alert("Order Placed Successfully ✔");
+        localStorage.removeItem("cart");
+        window.location.href = "orders.html";
+    })
+    .catch(err=>{
+        console.log(err);
+        alert("Error placing order");
+    });
+}
+
+
+function showNewAddressForm(){
+    document.getElementById("newAddressBox").style.display = "block";
+}
+function saveNewAddress(){
+    let addr = document.getElementById("newAddress").value;
+    let phone = document.getElementById("newPhone").value;
+
+    if(!addr || !phone){
+        alert("Fill all fields");
+        return;
+    }
+
+    fetch("https://localhost:44345/api/UserAddress/add",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body: JSON.stringify({
+            userId: parseInt(userId),
+            address: addr,
+            phone: phone
+        })
+    })
+    .then(res => {
+        if(!res.ok){
+            throw new Error("Failed to save");
+        }
+        return res.json();
+    })
+    .then(data => {
+        console.log("Saved:", data);
+        alert("Address Saved ✔");
+
+        // clear fields
+        document.getElementById("newAddress").value = "";
+        document.getElementById("newPhone").value = "";
+
+        // reload dropdown
+        loadUserDetails();
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Error saving address");
+    });
+}
+loadCoupons();
+loadUserDetails();
+</script>
+</body>
+</html>
+
+ -->

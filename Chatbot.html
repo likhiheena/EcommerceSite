@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Chatbot</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg,#0f172a,#020617);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* MAIN CHAT CONTAINER */
+        .chat-container {
+            width: 420px;
+            height: 600px;
+            background: #0f172a;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        .chat-header {
+            background: linear-gradient(135deg,#6366f1,#22d3ee);
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header span {
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* MESSAGES */
+        #messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .msg {
+            max-width: 75%;
+            padding: 10px 14px;
+            margin: 8px;
+            border-radius: 14px;
+            font-size: 14px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .user {
+            background: #22d3ee;
+            color: black;
+            margin-left: auto;
+        }
+
+        .bot {
+            background: #1e293b;
+            color: white;
+            margin-right: auto;
+        }
+
+        /* INPUT */
+        .input-area {
+            display: flex;
+            border-top: 1px solid #333;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            outline: none;
+            background: #020617;
+            color: white;
+        }
+
+        .input-area button {
+            padding: 12px 16px;
+            background: #6366f1;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* ANIMATION */
+        @keyframes fadeIn {
+            from {opacity:0; transform: translateY(10px);}
+            to {opacity:1; transform: translateY(0);}
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="chat-header">
+        <span onclick="goBack()">⬅</span>
+         Support Chat
+        <span></span>
+    </div>
+
+    <div id="messages"></div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type a message..." />
+        <button onclick="sendMessage()">➤</button>
+    </div>
+
+</div>
+<script>
+
+let waitingForUserId = false;
+
+function goBack(){
+    window.history.back();
+}
+
+function sendMessage() {
+    let input = document.getElementById("userInput");
+    let msg = input.value;
+
+    if (msg.trim() === "") return;
+    addMessage(msg, "user");
+    input.value = "";
+
+    setTimeout(() => botReply(msg), 500);
+}
+function addMessage(text, type) {
+    let messages = document.getElementById("messages");
+
+    let div = document.createElement("div");
+    div.className = "msg " + type;
+    div.innerText = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+}
+/*  SMART BOT */
+function botReply(msg) {
+    msg = msg.toLowerCase();
+
+    if (waitingForUserId) {
+        getOrders(msg);
+        waitingForUserId = false;
+        return;
+    }
+    if (msg.includes("hi") || msg.includes("hello")) {
+        addMessage(" Hello! I can help you with:\n• Orders\n• Products\n• Discounts\n\nTry: 'show orders'", "bot");
+    }
+    else if (msg.includes("product")) {
+        getProducts();
+
+    } 
+    else if (msg.includes("order") || msg.includes("status")) {
+        addMessage(" Please enter your User ID to check orders", "bot");
+        waitingForUserId = true;
+    }
+
+    else if (msg.includes("latest order")) {
+        getLatestOrder();
+    }
+
+    else if (msg.includes("discount") || msg.includes("coupon")) {
+        getCoupons();
+    }
+
+    else if (msg.includes("help")) {
+        addMessage(` You can ask:
+• Show products
+• Show orders
+• Latest order
+• Available coupons`, "bot");
+    }
+
+    else {
+        addMessage(" I didn't understand.\nTry: 'orders', 'products', 'coupons'", "bot");
+    }
+}
+/*  PRODUCTS */
+function getProducts() {
+    fetch("https://localhost:44345/api/Products")
+    .then(res => res.json())
+    .then(data => {
+        let text = " Products:\n\n";
+        data.slice(0,5).forEach(p => {
+            text += `• ${p.name ?? p.productName} - ₹${p.price}\n`;
+        });
+
+        addMessage(text, "bot");
+    })
+    .catch(() => addMessage(" Error loading products", "bot"));
+}
+
+/*  ALL ORDERS */
+function getOrders(userId) {
+    fetch(`https://localhost:44345/api/OrderOfCustomer/myorders/${userId}`)
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.length === 0) {
+            addMessage(" No orders found", "bot");
+            return;
+        }
+
+        let text = "📦 Your Orders:\n\n";
+
+        data.forEach(o => {
+            text += `🧾 #${o.orderId}\n`;
+            text += `💰 ₹${o.totalPrice}\n`;
+            text += `📦 ${o.status ?? 'Pending'}\n\n`;
+        });
+
+        addMessage(text, "bot");
+    })
+    .catch(() => addMessage("❌ Error fetching orders", "bot"));
+}
+
+/* 🚀 LATEST ORDER */
+function getLatestOrder() {
+    let userId = localStorage.getItem("userId");
+
+    if(!userId){
+        addMessage("⚠️ Please login first", "bot");
+        return;
+    }
+
+    fetch(`https://localhost:44345/api/OrderOfCustomer/myorders/${userId}`)
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.length === 0) {
+            addMessage("❌ No recent orders", "bot");
+            return;
+        }
+
+        let o = data[0];
+
+        let text = `🚀 Latest Order:\n
+🧾 ID: ${o.orderId}
+💰 Total: ₹${o.totalPrice}
+📦 Status: ${o.status}`;
+
+        addMessage(text, "bot");
+    })
+    .catch(() => addMessage("❌ Error fetching latest order", "bot"));
+}
+
+/* 🎁 COUPONS */
+function getCoupons() {
+    fetch("https://localhost:44345/api/OrderOfCustomer/get-coupons")
+    .then(res => res.json())
+    .then(data => {
+
+        if (!data || data.length === 0) {
+            addMessage("❌ No coupons available", "bot");
+            return;
+        }
+
+        let text = "🎁 Available Coupons:\n\n";
+
+        data.forEach(c => {
+            let code = c.token || c.token || c.code;
+            let discount = c.discount || c.discountPercentage;
+
+            text += `🏷️ ${code} → ${discount}% OFF\n`;
+        });
+
+        addMessage(text, "bot");
+    })
+    .catch(() => addMessage("❌ Error loading coupons", "bot"));
+}
+
+</script>
+
+</body>
+</html>

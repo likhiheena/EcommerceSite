@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI';
+    display:flex;
+    background:linear-gradient(135deg,#020617,#0f172a);
+    color:#fff;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:260px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(20px);
+    padding:20px;
+}
+
+.sidebar h2{
+    text-align:center;
+    color:#22d3ee;
+    margin-bottom:25px;
+}
+
+.sidebar button{
+    width:100%;
+    padding:14px;
+    margin:8px 0;
+    border:none;
+    border-radius:12px;
+    background:rgba(255,255,255,0.08);
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:bold;
+}
+
+.sidebar button:hover{
+    background:linear-gradient(135deg,#6366f1,#22d3ee);
+    transform:translateX(6px);
+}
+
+/* MAIN */
+.main{flex:1;padding:25px}
+
+.topbar{
+    background:linear-gradient(135deg,#6366f1,#a855f7);
+    padding:18px;
+    border-radius:15px;
+    margin-bottom:20px;
+    font-size:20px;
+    font-weight:bold;
+    text-align:center;
+}
+
+/* CARDS */
+.card{
+    background:rgba(255,255,255,0.05);
+    padding:20px;
+    border-radius:20px;
+    margin-top:20px;
+    backdrop-filter:blur(15px);
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+/* DASHBOARD */
+.stats{
+    display:flex;
+    gap:20px;
+}
+
+.stat{
+    flex:1;
+    padding:25px;
+    border-radius:20px;
+    background:linear-gradient(135deg,#6366f1,#22d3ee);
+    text-align:center;
+    transition:0.3s;
+}
+
+.stat:hover{transform:scale(1.05)}
+
+/* INPUTS */
+input,select{
+    padding:12px;
+    margin:6px;
+    border-radius:12px;
+    border:none;
+    background:rgba(255,255,255,0.1);
+    color:#fff;
+    outline:none;
+}
+
+select{
+    background:linear-gradient(135deg,#6366f1,#22d3ee);
+    font-weight:bold;
+}
+
+/* BUTTONS */
+button.action{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    border:none;
+    padding:10px 16px;
+    border-radius:10px;
+    color:#fff;
+    cursor:pointer;
+    margin:5px;
+}
+
+button.delete{
+    background:linear-gradient(135deg,#ef4444,#b91c1c);
+}
+/* Dropdown main */
+#categoryFilter{
+    padding:12px;
+    border-radius:12px;
+    border:none;
+    background:linear-gradient(135deg,#6366f1,#22d3ee);
+    color:#fff;
+    font-weight:bold;
+    cursor:pointer;
+    outline:none;
+    transition:0.3s;
+}
+
+/* Hover effect */
+#categoryFilter:hover{
+    transform:scale(1.05);
+    box-shadow:0 5px 15px rgba(0,0,0,0.4);
+}
+
+/* Options (limited styling) */
+#categoryFilter option{
+    background:#0f172a;   /* dark background */
+    color:#22d3ee;        /* neon text */
+    padding:10px;
+}
+/* STATUS DROPDOWN */
+.status-dropdown{
+    padding:8px 12px;
+    border-radius:10px;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+    outline:none;
+    transition:0.3s;
+}
+
+/* Different colors per status */
+.status-Pending{background:#facc15;color:#000;}
+.status-Confirmed{background:#60a5fa;}
+.status-Shipped{background:#a78bfa;}
+.status-Delivered{background:#22c55e;}
+
+.status-dropdown:hover{
+    transform:scale(1.05);
+}
+/* TABLE */
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:10px;text-align:center}
+th{background:rgba(255,255,255,0.1)}
+tr{background:rgba(255,255,255,0.03)}
+tr:hover{background:rgba(255,255,255,0.08)}
+
+.hidden{display:none}
+.status-dropdown{
+    padding:8px 12px;
+    border-radius:10px;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+    outline:none;
+    transition:0.3s;
+    text-align:center;
+}
+.orders-container{
+    display:flex;
+    gap:20px;
+}
+
+/* STATUS BOARD */
+.status-board{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+    flex:1;
+}
+
+.status-col{
+    background:rgba(255,255,255,0.05);
+    padding:15px;
+    border-radius:15px;
+    min-height:200px;
+}
+
+.status-col h4{
+    text-align:center;
+    margin-bottom:10px;
+}
+
+/* ORDER CARD */
+.order-card{
+    background:rgba(255,255,255,0.08);
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:10px;
+    transition:0.3s;
+}
+
+.order-card:hover{
+    transform:scale(1.03);
+}
+
+/* RIGHT PANEL */
+.order-control{
+    flex:1;
+}
+
+/* STATUS COLORS */
+.pending{border-left:5px solid #facc15;}
+.confirmed{border-left:5px solid #60a5fa;}
+.shipped{border-left:5px solid #a78bfa;}
+.delivered{border-left:5px solid #22c55e;}
+select{
+    padding:10px 14px;
+    border-radius:12px;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+    outline:none;
+
+    background:linear-gradient(135deg,#6366f1,#22d3ee);
+    color:#fff;
+
+    appearance:none;
+    -webkit-appearance:none;
+    -moz-appearance:none;
+}
+
+/* Dropdown arrow custom */
+select{
+    background-image:
+    linear-gradient(135deg,#6366f1,#22d3ee),
+    url("data:image/svg+xml;utf8,<svg fill='white' height='20' viewBox='0 0 20 20' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M5 7l5 5 5-5z'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 10px center;
+    background-size:auto,16px;
+}
+
+/* OPTION styling (limited support) */
+select option{
+    background:#0f172a;
+    color:#22d3ee;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>⚡ Admin</h2>
+<button onclick="showSection('dashboard')">Dashboard</button>
+<button onclick="showSection('products')">Products</button>
+<button onclick="showSection('orders')">Orders</button>
+<button onclick="showSection('users')">Users</button>
+<button onclick="showSection('discounts')">Discounts</button>
+</div>
+
+<div class="main">
+<div class="topbar">🚀 Admin Dashboard Pro</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="card">
+<div class="stats">
+<div class="stat"><h2 id="usersCount">0</h2><p>Users</p></div>
+<div class="stat"><h2 id="productCount">0</h2><p>Products</p></div>
+<div class="stat"><h2 id="orderCount">0</h2><p>Orders</p></div>
+</div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="products" class="card hidden">
+<h3>Products</h3>
+<input id="name" placeholder="Name">
+<input id="price" placeholder="Price">
+<input id="categoryId" placeholder="Category Id">
+<input id="imageUrl" placeholder="Image URL">
+<input id="reviews" placeholder="Reviews">
+
+<button class="action" onclick="addProduct()">Add</button>
+<button class="action" onclick="loadProducts()">Refresh</button>
+
+<select id="categoryFilter" onchange="filterProducts()"></select>
+
+<table>
+<thead><tr>
+<th>ID</th><th>Name</th><th>Price</th><th>Category</th><th>Stock</th><th>Image</th>
+</tr></thead>
+<tbody id="productTable"></tbody>
+</table>
+</div>
+
+<!-- USERS -->
+<div id="users" class="card hidden">
+<h3>Users</h3>
+<button class="action" onclick="loadUsers()">Load</button>
+<table>
+<thead><tr>
+<th>ID</th><th>Name</th><th>Email</th><th>Role</th>
+</tr></thead>
+<tbody id="userTable"></tbody>
+</table>
+</div>
+
+ <!-- orders mangemnet -->
+<div id="orders" class= "card hidden">
+<h3>📦 Orders Management</h3>
+<button class="action" onclick="loadOrders()">🔄 Refresh</button>
+
+<div class="orders-container">
+
+<!-- LEFT: STATUS BOARD -->
+<div class="status-board">
+
+<div class="status-col pending">
+<h4>🟡 Pending</h4>
+<div id="pendingOrders"></div>
+</div>
+
+<div class="status-col confirmed">
+<h4>🔵 Confirmed</h4>
+<div id="confirmedOrders"></div>
+</div>
+
+<div class="status-col shipped">
+<h4>🟣 Shipped</h4>
+<div id="shippedOrders"></div>
+</div>
+
+<div class="status-col delivered">
+<h4>🟢 Delivered</h4>
+<div id="deliveredOrders"></div>
+</div>
+
+</div>
+
+<!-- RIGHT: CONTROL PANEL -->
+<div class="order-control">
+<h4>⚙️ Manage Orders</h4>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Price</th>
+<th>Status</th>
+<th>Update</th>
+</tr>
+</thead>
+
+<tbody id="orderTable"></tbody>
+</table>
+
+</div>
+
+</div>
+</div>
+
+<!-- DISCOUNTS -->
+<div id="discounts" class="card hidden">
+<h3>Discounts</h3>
+
+<input id="dToken" placeholder="Token">
+<input id="dPercent" placeholder="Discount %">
+<input type="datetime-local" id="dStart">
+<input type="datetime-local" id="dEnd">
+
+<button class="action" onclick="addDiscount()">Add</button>
+<button class="action" onclick="loadDiscounts()">Refresh</button>
+
+<table>
+<thead><tr>
+<th>ID</th><th>Token</th><th>%</th><th>Start</th><th>End</th><th>Action</th>
+</tr></thead>
+<tbody id="discountTable"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+let allProducts=[],allCategories=[];
+
+function showSection(id){
+ document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+
+/* DASHBOARD */
+function loadDashboard(){
+ fetch("https://localhost:44345/api/User",{headers:{Authorization:"Bearer "+token}})
+ .then(r=>r.json()).then(d=>usersCount.innerText=d.length);
+
+ fetch("https://localhost:44345/api/Products",{headers:{Authorization:"Bearer "+token}})
+ .then(r=>r.json()).then(d=>productCount.innerText=d.length);
+
+ fetch("https://localhost:44345/api/OrderOfCustomer",{headers:{Authorization:"Bearer "+token}})
+ .then(r=>r.json()).then(d=>orderCount.innerText=d.length);
+}
+
+/* PRODUCTS */
+function loadProducts(){
+ Promise.all([
+  fetch("https://localhost:44345/api/Products",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json()),
+  fetch("https://localhost:44345/api/Inventory",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json()),
+  fetch("https://localhost:44345/api/Category",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json())
+ ])
+ .then(([products,inv,cat])=>{
+  allProducts=products; allCategories=cat;
+
+  categoryFilter.innerHTML=`<option value="all">All</option>`+
+  cat.map(c=>`<option value="${c.categoryId}">${c.categoryName}</option>`).join('');
+
+  renderProducts(products,inv,cat);
+ });
+}
+
+function renderProducts(products,inv,cat){
+ productTable.innerHTML=products.map(p=>{
+  let i=inv.find(x=>x.productId===p.productId);
+  let c=cat.find(x=>x.categoryId===p.categoryId);
+  return `<tr>
+  <td>${p.productId}</td>
+  <td>${p.name??p.productName}</td>
+  <td>${p.price}</td>
+  <td>${c?c.categoryName:''}</td>
+  <td>${i?i.itemInstock:0}</td>
+  <td><img src="${p.imageUrl}" width="40"></td>
+  </tr>`;
+ }).join('');
+}
+
+function filterProducts(){
+ let val=categoryFilter.value;
+ fetch("https://localhost:44345/api/Inventory",{headers:{Authorization:"Bearer "+token}})
+ .then(r=>r.json())
+ .then(inv=>{
+  if(val==='all') renderProducts(allProducts,inv,allCategories);
+  else renderProducts(allProducts.filter(p=>p.categoryId==val),inv,allCategories);
+ });
+}
+
+function addProduct(){
+ fetch("https://localhost:44345/api/Products",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+  body:JSON.stringify({
+    ProductName:name.value,
+    Price:parseFloat(price.value),
+    CategoryId:parseInt(categoryId.value),
+    ImageUrl:imageUrl.value,
+    Reviews:reviews.value
+  })
+ }).then(()=>{
+  loadProducts();
+  name.value=price.value=categoryId.value=imageUrl.value=reviews.value="";
+ });
+}
+
+/* USERS */
+function loadUsers(){
+ fetch("https://localhost:44345/api/User",{headers:{Authorization:"Bearer "+token}})
+ .then(r=>r.json())
+ .then(d=>{
+  userTable.innerHTML=d.map(u=>`
+  <tr><td>${u.id}</td><td>${u.userName}</td><td>${u.userEmail}</td><td>${u.role}</td></tr>`).join('');
+ });
+}
+
+// orders section
+
+function loadOrders(){
+
+ fetch("https://localhost:44345/api/OrderOfCustomer",{
+  headers:{ Authorization:"Bearer "+token }
+ })
+ .then(r=>r.json())
+ .then(data=>{
+
+  if(!data || data.length === 0){
+    orderTable.innerHTML = "<tr><td colspan='5'>No Orders</td></tr>";
+    pendingOrders.innerHTML="";
+    confirmedOrders.innerHTML="";
+    shippedOrders.innerHTML="";
+    deliveredOrders.innerHTML="";
+    return;
+  }
+
+  /* RIGHT TABLE */
+  orderTable.innerHTML = data.map(o=>{
+    const status = o.status || "Pending";
+
+    return `
+    <tr>
+      <td>${o.orderId}</td>
+      <td>${o.customerName}</td>
+      <td>₹ ${o.finalPrice}</td>
+
+      <td>
+        <span class="status-${status}">${status}</span>
+      </td>
+
+      <td>
+        <select onchange="updateStatus(${o.orderId}, this)">
+          ${["Pending","Confirmed","Shipped","Delivered"]
+            .map(s=>`<option ${s===status?"selected":""}>${s}</option>`).join("")}
+        </select>
+      </td>
+    </tr>`;
+  }).join('');
+
+  /* LEFT BOARD */
+  renderStatus(data,"Pending",pendingOrders);
+  renderStatus(data,"Confirmed",confirmedOrders);
+  renderStatus(data,"Shipped",shippedOrders);
+  renderStatus(data,"Delivered",deliveredOrders);
+
+ });
+}
+
+/* STATUS BOARD CARDS */
+function renderStatus(data,status,container){
+ container.innerHTML = data
+  .filter(o => (o.status || "Pending") === status)
+  .map(o=>`
+    <div class="order-card">
+      <b>#${o.orderId}</b><br>
+      ${o.customerName}<br>
+      ₹ ${o.finalPrice}
+    </div>
+  `).join('');
+}
+
+/* UPDATE STATUS (FIXED) */
+function updateStatus(id, dropdown){
+
+ const newStatus = dropdown.value;
+
+ fetch(`https://localhost:44345/api/OrderOfCustomer/update-status/${id}`,{
+  method:"PUT",
+  headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+token
+  },
+  body: JSON.stringify(newStatus)   // 🔥 IMPORTANT FIX
+ })
+ .then(res=>{
+    if(!res.ok) throw new Error("Update failed");
+
+    /* instant refresh */
+    loadOrders();
+ })
+ .catch(()=>{
+    alert("❌ Failed to update order");
+ });
+}
+
+
+/* DISCOUNT */
+function loadDiscounts(){
+ fetch("https://localhost:44345/api/Discount",{headers:{Authorization:"Bearer "+token}})
+ .then(r=>r.json())
+ .then(d=>{
+  discountTable.innerHTML=d.map(x=>`
+  <tr>
+  <td>${x.discountId}</td>
+  <td>${x.token}</td>
+  <td>${x.discountPercentage}%</td>
+  <td>${new Date(x.startTime).toLocaleString()}</td>
+  <td>${new Date(x.endTime).toLocaleString()}</td>
+  <td><button class="delete" onclick="deleteDiscount(${x.discountId})">Delete</button></td>
+  </tr>`).join('');
+ });
+}
+
+function addDiscount(){
+ fetch("https://localhost:44345/api/Discount",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+  body:JSON.stringify({
+    Token:dToken.value,
+    DiscountPercentage:parseFloat(dPercent.value),
+    startTime:dStart.value,
+    EndTime:dEnd.value
+  })
+ }).then(()=>{
+  loadDiscounts();
+  dToken.value=dPercent.value=dStart.value=dEnd.value="";
+ });
+}
+
+function deleteDiscount(id){
+ if(!confirm("Delete this discount?")) return;
+ fetch(`https://localhost:44345/api/Discount/${id}`,{
+  method:"DELETE",
+  headers:{Authorization:"Bearer "+token}
+ }).then(loadDiscounts);
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>

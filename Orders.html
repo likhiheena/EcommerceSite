@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Orders</title>
+
+<style>
+body{
+    font-family:'Segoe UI';
+    background:#eef2f7;
+    margin:0;
+}
+
+.header{
+    background:#0f172a;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+}
+
+.container{
+    width:85%;
+    margin:auto;
+    margin-top:30px;
+}
+
+.order{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+.order h3{margin:0 0 10px 0;}
+.order p{margin:5px 0;color:#555;}
+
+/* ✅ STATUS BADGES */
+.badge{
+    display:inline-block;
+    padding:6px 12px;
+    border-radius:10px;
+    color:white;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.pending{background:#facc15;color:black;}
+.confirmed{background:#3b82f6;}
+.shipped{background:#8b5cf6;}
+.delivered{background:#22c55e;}
+
+.btn{
+    margin-top:10px;
+    padding:8px 12px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.invoice{background:#3b82f6;color:white;}
+
+.empty{
+    text-align:center;
+    margin-top:40px;
+    color:gray;
+    font-size:18px;
+}
+
+.loader{
+    text-align:center;
+    margin-top:40px;
+}
+
+/* 🔔 Notification */
+.notify{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#0f172a;
+    color:white;
+    padding:15px 20px;
+    border-radius:10px;
+    display:none;
+    box-shadow:0 5px 20px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+
+<body>
+
+<div class="header"> My Orders</div>
+
+<div class="container">
+    <div id="ordersList" class="loader">Loading orders...</div>
+</div>
+<!--  Notification Box -->
+<div id="notifyBox" class="notify"></div>
+
+<script>
+const userId = localStorage.getItem("userId");
+
+if(!userId){
+    alert("Please login first");
+    window.location.href = "login.html";
+}
+
+/*  Show Notification */
+function showNotification(msg){
+    let box = document.getElementById("notifyBox");
+    box.innerText = msg;
+    box.style.display = "block";
+
+    setTimeout(()=>{
+        box.style.display = "none";
+    },3000);
+}
+
+/* LOAD ORDERS */
+function loadOrders(){
+fetch(`https://localhost:44345/api/OrderOfCustomer/myorders/${userId}`)
+.then(r=>r.json())
+.then(data => {
+
+    const container = document.getElementById("ordersList");
+
+    if(!Array.isArray(data) || data.length === 0){
+        container.innerHTML = `<div class="empty">No orders found </div>`;
+        return;
+    }
+    container.innerHTML = data.map(o => {
+        let status = (o.status || "Pending").toLowerCase();
+        return `
+        <div class="order">
+            <h3>Order #${o.orderId}</h3>
+
+            <p><b>Customer:</b> ${o.customerName || "N/A"}</p>
+            <p><b>Total:</b> ₹${o.totalPrice}</p>
+            <p><b>Date:</b> ${new Date(o.orderDate).toLocaleString()}</p>
+
+            <p>
+                <b>Status:</b> 
+                <span class="badge ${status}">
+                    ${o.status || "Pending"}
+                </span>
+            </p>
+            <button class="btn invoice" onclick="downloadInvoice(${o.orderId})">
+                Download Invoice
+            </button>
+        </div>`;
+    }).join("");
+
+    /*  Notification for latest order */
+    let latest = data[0];
+    if(latest){
+        if(latest.status === "Shipped"){
+            showNotification("🚚 Your order is shipped!");
+        }
+        else if(latest.status === "Delivered"){
+            showNotification("✅ Your order delivered!");
+        }
+    }
+
+})
+.catch(err => {
+    console.error(err);
+    document.getElementById("ordersList").innerHTML =
+        `<div class="empty">Error loading orders </div>`;
+});
+}
+
+/* DOWNLOAD INVOICE */
+function downloadInvoice(orderId){
+    window.open(`https://localhost:44345/api/Invoice/invoice/${orderId}`, '_blank');
+}
+
+/* AUTO REFRESH (LIVE UPDATE) */
+setInterval(loadOrders, 10000);
+
+/* INITIAL LOAD */
+loadOrders();
+
+</script>
+
+</body>
+</html>
+

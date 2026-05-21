@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Wishlist</title>
+</head>
+<body>
+
+<h2>My Wishlist </h2>
+<div id="wishlist"></div>
+<script>
+let list = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+let container = document.getElementById("wishlist");
+
+if(list.length === 0){
+    container.innerHTML = "<h3>No wishlist items</h3>";
+}
+else{
+    container.innerHTML = list.map(x => `
+        <div style="background:white;padding:10px;margin:10px;display:inline-block;">
+            <img src="${x.imageUrl}" width="120">
+            <p>${x.productName}</p>
+            <p>₹${x.price}</p>
+        </div>
+    `).join("");
+}
+
+</script>
+
+</body>
+</html>

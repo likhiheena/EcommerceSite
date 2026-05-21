@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Categories - MyShop</title>
+    <style>
+        /* ---------- General Reset ---------- */
+        * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
+
+        /* ---------- Navbar ---------- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items:center;
+            padding: 15px 30px; background: #333; color: #fff;
+        }
+        .navbar .logo { font-size: 24px; font-weight: bold; }
+        .navbar .nav-links { list-style: none; display: flex; gap: 20px; }
+        .navbar .nav-links li a { color: #fff; text-decoration: none; }
+        .navbar .nav-links li a:hover { text-decoration: underline; }
+
+        /* ---------- Categories Section ---------- */
+        #categories { padding: 40px 20px; background: #f9f9f9; }
+        #categories h2 { margin-bottom: 20px; text-align: center; }
+        .categories-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+        .category-card {
+            border: 1px solid #ddd; padding: 10px; text-align:center;
+            cursor:pointer; transition: transform 0.3s, box-shadow 0.3s;
+            background: #fff; border-radius: 8px;
+        }
+        .category-card img { width: 100%; height: 120px; object-fit: cover; margin-bottom:10px; }
+        .category-card:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        /* ---------- Products Section ---------- */
+        #products { padding: 40px 20px; }
+        #products h2 { text-align: center; margin-bottom: 20px; }
+        .product-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            border: 1px solid #ddd; padding: 10px; text-align:center;
+            transition: transform 0.3s, box-shadow 0.3s; border-radius: 8px; background:#fff;
+        }
+        .product-card img { width: 100%; height:150px; object-fit: cover; margin-bottom:10px; }
+        .product-card:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .product-card button {
+            padding: 5px 10px; margin-top: 5px; background:#28a745; color:#fff;
+            border:none; border-radius:5px; cursor:pointer;
+        }
+        .product-card button:hover { background:#218838; }
+        .discount-badge {
+            display:inline-block; background:red; color:#fff;
+            padding:2px 5px; border-radius:5px; margin-top:5px; font-size:12px;
+        }
+    </style>
+</head>
+<body>
+<!-- ---------- NAVBAR ---------- -->
+<nav class="navbar">
+    <div class="logo">MyShop</div>
+    <ul class="nav-links">
+        <li><a href="HomeofUser.html">Home</a></li>
+        <li><a href="categories.html">Categories</a></li>
+    </ul>
+</nav>
+<!-- ---------- CATEGORIES SECTION ---------- -->
+<section id="categories">
+    <h2>Shop by Category</h2>
+    <div class="categories-container" id="category-list">
+        <!-- Categories dynamically loaded here -->
+    </div>
+</section>
+<!-- ---------- PRODUCTS SECTION ---------- -->
+<section id="products">
+    <h2>Products</h2>
+    <div class="product-container" id="product-list">   
+        <!-- Products will show when category clicked -->
+    </div>
+</section>
+<script>
+
+//  STEP 1: LOAD CATEGORIES
+fetch("https://localhost:44345/api/Category")
+.then(res => res.json())
+.then(data => {
+
+    let container = document.getElementById("category-list");
+    container.innerHTML = "";
+
+    data.forEach(c => {
+
+        container.innerHTML += `
+    <div class="category-card" onclick="filterByCategory(${c.categoryId})">
+        
+        <div style="font-size:40px;">📦</div> <!-- icon instead of image -->
+        <h3>${c.categoryName}</h3>
+    </div>
+`;
+    });
+})
+.catch(err => console.log("Category Error:", err));
+//  STEP 2: FILTER PRODUCTS
+
+function filterByCategory(categoryId) {
+    fetch(`https://localhost:44345/api/Products?categoryId=${categoryId}`)
+    .then(res => res.json())
+    .then(data => {
+        let container = document.getElementById("product-list");
+        container.innerHTML = "";
+
+        if(data.length === 0){
+            container.innerHTML = "<p>No products found 😢</p>";
+            return;
+        }
+
+        data.forEach(p => {
+
+            container.innerHTML += `
+                <div class="product-card">
+                    <img src="${p.imageUrl}" />
+                    <h3>${p.productName}</h3>
+                    <p>₹${p.price}</p>
+
+                    <button onclick="addToCart(${p.productId})">
+                        Add to Cart
+                    </button>
+                </div>
+            `;
+        });
+    })
+    .catch(err => console.log("Product Error:", err));
+}
+//  STEP 3: ADD TO CART
+function addToCart(productId){
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    cart.push({
+        productId: productId,
+        quantity: 1
+    });
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    alert("Added to cart ✅");
+}
+
+</script>
+</body>
+</html>

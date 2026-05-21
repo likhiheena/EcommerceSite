@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Profile</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+}
+
+.header {
+    background: #667eea;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.container {
+    width: 80%;
+    margin: auto;
+    margin-top: 30px;
+    display: flex;
+    gap: 20px;
+}
+
+/* LEFT USER CARD */
+.card {
+    flex: 1;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0px 0px 10px #ddd;
+}
+
+.card h3 {
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+}
+
+/* RIGHT ORDERS */
+.orders {
+    flex: 2;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0px 0px 10px #ddd;
+}
+
+.order-box {
+    border: 1px solid #eee;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: #fafafa;
+}
+
+.order-box:hover {
+    background: #f0f4ff;
+}
+
+.label {
+    font-weight: bold;
+    color: #444;
+}
+
+.value {
+    color: #666;
+}
+</style>
+</head>
+<body>
+<div class="header">My Profile</div>
+<div class="container">
+    <!-- USER INFO -->
+    <div class="card">
+        <h3>User Details</h3>
+        <div id="userInfo">Loading...</div>
+    </div>
+    <!-- order shown here -->
+    <div class="orders">
+        <h3>My Orders</h3>
+        <div id="orders">Loading...</div>
+    </div>
+</div>
+<script>
+const userId = localStorage.getItem("userId");
+if (!userId) {
+    alert("Please login first");
+    window.location.href = "login.html";
+}
+/* USER DATA */
+fetch(`https://localhost:44345/api/User/${userId}`)
+.then(res => res.json())
+.then(user => {
+    document.getElementById("userInfo").innerHTML = `
+        <p><span class="label">Name:</span> ${user.userName}</p>
+        <p><span class="label">Email:</span> ${user.userEmail}</p>
+        <p><span class="label">Gender:</span> ${user.gender}</p>
+        <p><span class="label">DOB:</span> ${user.dob}</p>
+        <p><span class="label">City:</span> ${user.city}</p>
+        <p><span class="label">State:</span> ${user.state}</p>
+        <p><span class="label">Address:</span> ${user.address}</p>
+    `;
+});
+/* ORDERS DATA */
+fetch(`https://localhost:44345/api/OrderOfCustomer/myorders/${userId}`)
+.then(res => res.json())
+.then(data => {
+    let html = "";
+
+    if (!data || data.length === 0) {
+        html = "<p>No orders found</p>";
+    } else {
+
+        data.forEach(o => {
+            html += `
+                <div class="order-box">
+                    <p><span class="label">Order ID:</span> ${o.orderId}</p>
+                    <p><span class="label">Total Price:</span> ₹${o.totalPrice}</p>
+                    <p><span class="label">Date:</span> ${o.orderDate}</p>
+                </div>
+            `;
+        });
+    }
+    document.getElementById("orders").innerHTML = html;
+})
+.catch(err => {
+    console.log(err);
+    document.getElementById("orders").innerHTML = "Error loading orders";
+});
+
+</script>
+
+</body>
+</html>

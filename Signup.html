@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up - MyShop</title>
+
+<style>
+/* ---------- Background Animation ---------- */
+body {
+    margin: 0;
+    font-family: Arial;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(-45deg, #ff6a00, #ee0979, #2193b0, #6dd5ed);
+    background-size: 400% 400%;
+    animation: gradientBG 10s ease infinite;
+}
+
+@keyframes gradientBG {
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
+}
+
+/* ---------- Card ---------- */
+.box {
+    width: 380px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.2);
+    color: white;
+    animation: fadeIn 1s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {opacity:0; transform: translateY(-30px);}
+    to {opacity:1; transform: translateY(0);}
+}
+
+h2 {
+    text-align:center;
+    margin-bottom: 15px;
+}
+
+/* ---------- Inputs ---------- */
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    outline: none;
+}
+
+/* ---------- Button ---------- */
+button {
+    width: 100%;
+    margin-top: 15px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #00c6ff;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #0072ff;
+    transform: scale(1.05);
+}
+
+/* ---------- Floating labels effect ---------- */
+input:focus {
+    transform: scale(1.03);
+    transition: 0.2s;
+}
+
+</style>
+</head>
+<body>
+<div class="box">
+    <h2> Create Account</h2>
+
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+
+    <select id="gender">
+        <option value="">Select Gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+    </select>
+
+    <input type="date" id="dob">
+    <input type="text" id="address" placeholder="Address">
+    <input type="number" id="pin" placeholder="PIN Code">
+    <input type="text" id="city" placeholder="City">
+    <input type="text" id="state" placeholder="State">
+
+    <button onclick="signup()">Register Now </button>
+</div>
+<script>
+function signup() {
+    let user = {
+        userName: document.getElementById("name").value,
+        userEmail: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+        gender: document.getElementById("gender").value,
+        dob: document.getElementById("dob").value,
+        address: document.getElementById("address").value,
+        pin: parseInt(document.getElementById("pin").value),
+        city: document.getElementById("city").value,
+        state: document.getElementById("state").value,
+        role: "User"
+    };
+    fetch("https://localhost:44345/api/User", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(user)
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(" Account Created Successfully!");
+        window.location.href = "login.html";
+    })
+    .catch(err => {
+        console.log(err);
+        alert(" Error while creating account");
+    });
+}
+</script>
+
+</body>
+</html>
