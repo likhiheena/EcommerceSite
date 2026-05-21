@@ -12,8 +12,8 @@ function changeSlide() {
 setInterval(changeSlide, 4000);
 
 // ====== API URLs ======
-const API_PRODUCTS = "https://localhost:44345/api/Products";
-const API_CATEGORIES = "https://localhost:44345/api/Category";
+const API_PRODUCTS = "https://ecommerce21-1.onrender.com/api/Products";
+const API_CATEGORIES = "https://ecommerce21-1.onrender.com/api/Category";
 
 // ====== TOKEN ======
 const headers = {
@@ -121,12 +121,12 @@ window.onload = () => {
     loadCategories();
     loadProducts();
 };
-const apiUrl = "https://localhost:44345/api/categories";
+const apiUrl = "https://ecommerce21-1.onrender.com/api/categories";
 
 const container = document.getElementById("categories");
 const loading = document.getElementById("loading");
 
-fetch("https://localhost:44345/api/Category")
+fetch("https://ecommerce21-1.onrender.com/api/Category")
 .then(res => res.json())
 .then(data => {
     let container = document.getElementById("categoryList");
@@ -149,7 +149,7 @@ fetch("https://localhost:44345/api/Category")
 function openCategory(id) {
     window.location.href = "products.html?categoryId=" + id;
 }
-fetch("https://localhost:44345/api/Products")
+fetch("https://ecommerce21-1.onrender.com/api/Products")
 .then(res => res.json())
 .then(data => {
     let container = document.getElementById("productList");
@@ -175,7 +175,7 @@ fetch("https://localhost:44345/api/Products")
     });
 });
 
-// fetch("https://localhost:44345/api/Products", {
+// fetch("https://ecommerce21-1.onrender.com/api/Products", {
 //     method: "GET",
 //     headers: {
 //         "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1laWQiOiJoZWVuYSIsImVtYWlsIjoibGlraGlAZ21haWwuY29tIiwibmJmIjoxNzczODIxNDk1LCJleHAiOjE3NzM4MjUwOTUsImlhdCI6MTc3MzgyMTQ5NSwiaXNzIjoiQXBpIiwiYXVkIjoiTXlBcGlzIn0.ojNPH8AntTQA3EByoe2bYNzdpnvfg2ByGhP_rwIZkpg"
@@ -195,7 +195,7 @@ fetch("https://localhost:44345/api/Products")
 
 // Load New Arrivals
 // arrivals new add karna ah 
-fetch("https://localhost:44345/api/Products?type=new")
+fetch("https://ecommerce21-1.onrender.com/api/Products?type=new")
 .then(res => res.json())
 .then(data => {
   let container = document.getElementById("new-arrival-list");
@@ -212,7 +212,7 @@ fetch("https://localhost:44345/api/Products?type=new")
 
 
 
-fetch("https://localhost:44345/api/Discount")
+fetch("https://ecommerce21-1.onrender.com/api/Discount")
 .then(res => res.json())
 .then(data => {
     let container = document.getElementById("discount-list");
@@ -263,7 +263,7 @@ function startTimer(endTime, elementId) {
     update();
     setInterval(update, 1000);
 }
-// fetch("https://localhost:44345/api/Discount")
+// fetch("https://ecommerce21-1.onrender.com/api/Discount")
 //   .then(res => res.json())
 //   .then(data => {
 //     let container = document.getElementById("discount-list");

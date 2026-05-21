@@ -129,7 +129,7 @@ const userId = localStorage.getItem("userId");
 
 let product, stock=0, qty=1;
 
-fetch(`https://localhost:44345/api/Products/${id}`)
+fetch(`https://ecommerce21-1.onrender.com/api/Products/${id}`)
 .then(r=>r.json())
 .then(p=>{
     product=p;
@@ -150,7 +150,7 @@ fetch(`https://localhost:44345/api/Products/${id}`)
 function changeImage(src){document.getElementById("mainImg").src=src;}
 
 function loadStock(pid){
-fetch(`https://localhost:44345/api/Inventory/${pid}`)
+fetch(`https://ecommerce21-1.onrender.com/api/Inventory/${pid}`)
 .then(r=>r.json())
 .then(d=>{stock=d?.itemInstock??0;updateStock();});}
 
@@ -183,7 +183,7 @@ alert("Added to wishlist");}
 // TRACK USER
 function trackView(pid){
 if(!userId) return;
-fetch("https://localhost:44345/api/UserAction",{
+fetch("https://ecommerce21-1.onrender.com/api/UserAction",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({userId:parseInt(userId),productId:pid,actionType:"VIEW"})
@@ -192,7 +192,7 @@ body:JSON.stringify({userId:parseInt(userId),productId:pid,actionType:"VIEW"})
 // RECOMMEND
 function loadRecommend(){
 if(!userId) return;
-fetch(`https://localhost:44345/api/UserAction/recommend/${userId}`)
+fetch(`https://ecommerce21-1.onrender.com/api/UserAction/recommend/${userId}`)
 .then(r=>r.json())
 .then(data=>{
     document.getElementById("recommend").innerHTML=

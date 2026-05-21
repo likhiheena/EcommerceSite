@@ -182,7 +182,7 @@ input,select{
 function loadUserDetails(){
     if(!userId) return;
 
-    fetch(`https://localhost:44345/api/UserAddress/user/${userId}`)
+    fetch(`https://ecommerce21-1.onrender.com/api/UserAddress/user/${userId}`)
     .then(r => r.json())
     .then(data => {
         console.log("Addresses:", data);
@@ -270,7 +270,7 @@ function openCheckout(){
 
 // load coupons
 function loadCoupons(){
-    fetch("https://localhost:44345/api/OrderOfCustomer/get-coupons")
+    fetch("https://ecommerce21-1.onrender.com/api/OrderOfCustomer/get-coupons")
     .then(r=>r.json())
     .then(data=>{
         console.log("API Data:", data); 
@@ -292,7 +292,7 @@ function loadCoupons(){
 // function loadUserDetails(){
 //     if(!userId) return;
 
-//     fetch(`https://localhost:44345/api/User/${userId}`)
+//     fetch(`https://ecommerce21-1.onrender.com/api/User/${userId}`)
 //     .then(r=>r.json())
 //     .then(user=>{
 //         document.getElementById("address").value = user.address || "";
@@ -317,7 +317,7 @@ function applyCoupon(){
         showMsg("Please enter or select coupon", "red");
         return;
     }
-    fetch(`https://localhost:44345/api/OrderOfCustomer/check-coupon/${code}`)
+    fetch(`https://ecommerce21-1.onrender.com/api/OrderOfCustomer/check-coupon/${code}`)
     .then(r=>r.json())
     .then(data=>{
         let total = cart.reduce((s,i)=>s+i.price*i.quantity,0);
@@ -362,7 +362,7 @@ let phone = selectedAddress.phone; let coupon = document.getElementById("couponC
         price: i.price
     }));
 
-    fetch("https://localhost:44345/api/OrderOfCustomer/fromcart",{
+    fetch("https://ecommerce21-1.onrender.com/api/OrderOfCustomer/fromcart",{
         method:"POST",
         headers:{
             "Content-Type":"application/json"
@@ -398,7 +398,7 @@ function saveNewAddress(){
         return;
     }
 
-    fetch("https://localhost:44345/api/UserAddress/add",{
+    fetch("https://ecommerce21-1.onrender.com/api/UserAddress/add",{
         method:"POST",
         headers:{
             "Content-Type":"application/json"

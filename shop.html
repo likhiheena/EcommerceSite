@@ -233,7 +233,7 @@ body{
 let allProducts=[];
 let filteredProducts=[];
 
-fetch("https://localhost:44345/api/Category")
+fetch("https://ecommerce21-1.onrender.com/api/Category")
 .then(r=>r.json())
 .then(data=>{
     let html=`<div class='category' onclick='showAll()'>All</div>`;
@@ -243,7 +243,7 @@ fetch("https://localhost:44345/api/Category")
     document.getElementById("categoryList").innerHTML=html;
 });
 
-fetch("https://localhost:44345/api/Products")
+fetch("https://ecommerce21-1.onrender.com/api/Products")
 .then(r=>r.json())
 .then(data=>{
     allProducts=data;
@@ -311,7 +311,7 @@ function runAI(){
     display(result);
 }
 
-fetch("https://localhost:44345/api/Products/bestsellers")
+fetch("https://ecommerce21-1.onrender.com/api/Products/bestsellers")
 .then(r=>r.json())
 .then(data=>{
     let c=document.getElementById("bestsellerContainer");

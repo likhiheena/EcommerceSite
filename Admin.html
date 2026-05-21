@@ -406,22 +406,22 @@ function showSection(id){
 
 /* DASHBOARD */
 function loadDashboard(){
- fetch("https://localhost:44345/api/User",{headers:{Authorization:"Bearer "+token}})
+ fetch("https://ecommerce21-1.onrender.com/api/User",{headers:{Authorization:"Bearer "+token}})
  .then(r=>r.json()).then(d=>usersCount.innerText=d.length);
 
- fetch("https://localhost:44345/api/Products",{headers:{Authorization:"Bearer "+token}})
+ fetch("https://ecommerce21-1.onrender.com/api/Products",{headers:{Authorization:"Bearer "+token}})
  .then(r=>r.json()).then(d=>productCount.innerText=d.length);
 
- fetch("https://localhost:44345/api/OrderOfCustomer",{headers:{Authorization:"Bearer "+token}})
+ fetch("https://ecommerce21-1.onrender.com/api/OrderOfCustomer",{headers:{Authorization:"Bearer "+token}})
  .then(r=>r.json()).then(d=>orderCount.innerText=d.length);
 }
 
 /* PRODUCTS */
 function loadProducts(){
  Promise.all([
-  fetch("https://localhost:44345/api/Products",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json()),
-  fetch("https://localhost:44345/api/Inventory",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json()),
-  fetch("https://localhost:44345/api/Category",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json())
+  fetch("https://ecommerce21-1.onrender.com/api/Products",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json()),
+  fetch("https://ecommerce21-1.onrender.com/api/Inventory",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json()),
+  fetch("https://ecommerce21-1.onrender.com/api/Category",{headers:{Authorization:"Bearer "+token}}).then(r=>r.json())
  ])
  .then(([products,inv,cat])=>{
   allProducts=products; allCategories=cat;
@@ -450,7 +450,7 @@ function renderProducts(products,inv,cat){
 
 function filterProducts(){
  let val=categoryFilter.value;
- fetch("https://localhost:44345/api/Inventory",{headers:{Authorization:"Bearer "+token}})
+ fetch("https://ecommerce21-1.onrender.com/api/Inventory",{headers:{Authorization:"Bearer "+token}})
  .then(r=>r.json())
  .then(inv=>{
   if(val==='all') renderProducts(allProducts,inv,allCategories);
@@ -459,7 +459,7 @@ function filterProducts(){
 }
 
 function addProduct(){
- fetch("https://localhost:44345/api/Products",{
+ fetch("https://ecommerce21-1.onrender.com/api/Products",{
   method:"POST",
   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
   body:JSON.stringify({
@@ -477,7 +477,7 @@ function addProduct(){
 
 /* USERS */
 function loadUsers(){
- fetch("https://localhost:44345/api/User",{headers:{Authorization:"Bearer "+token}})
+ fetch("https://ecommerce21-1.onrender.com/api/User",{headers:{Authorization:"Bearer "+token}})
  .then(r=>r.json())
  .then(d=>{
   userTable.innerHTML=d.map(u=>`
@@ -489,7 +489,7 @@ function loadUsers(){
 
 function loadOrders(){
 
- fetch("https://localhost:44345/api/OrderOfCustomer",{
+ fetch("https://ecommerce21-1.onrender.com/api/OrderOfCustomer",{
   headers:{ Authorization:"Bearer "+token }
  })
  .then(r=>r.json())
@@ -554,7 +554,7 @@ function updateStatus(id, dropdown){
 
  const newStatus = dropdown.value;
 
- fetch(`https://localhost:44345/api/OrderOfCustomer/update-status/${id}`,{
+ fetch(`https://ecommerce21-1.onrender.com/api/OrderOfCustomer/update-status/${id}`,{
   method:"PUT",
   headers:{
     "Content-Type":"application/json",
@@ -576,7 +576,7 @@ function updateStatus(id, dropdown){
 
 /* DISCOUNT */
 function loadDiscounts(){
- fetch("https://localhost:44345/api/Discount",{headers:{Authorization:"Bearer "+token}})
+ fetch("https://ecommerce21-1.onrender.com/api/Discount",{headers:{Authorization:"Bearer "+token}})
  .then(r=>r.json())
  .then(d=>{
   discountTable.innerHTML=d.map(x=>`
@@ -592,7 +592,7 @@ function loadDiscounts(){
 }
 
 function addDiscount(){
- fetch("https://localhost:44345/api/Discount",{
+ fetch("https://ecommerce21-1.onrender.com/api/Discount",{
   method:"POST",
   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
   body:JSON.stringify({
@@ -609,7 +609,7 @@ function addDiscount(){
 
 function deleteDiscount(id){
  if(!confirm("Delete this discount?")) return;
- fetch(`https://localhost:44345/api/Discount/${id}`,{
+ fetch(`https://ecommerce21-1.onrender.com/api/Discount/${id}`,{
   method:"DELETE",
   headers:{Authorization:"Bearer "+token}
  }).then(loadDiscounts);

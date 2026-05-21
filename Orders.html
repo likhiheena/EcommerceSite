@@ -118,7 +118,7 @@ function showNotification(msg){
 
 /* LOAD ORDERS */
 function loadOrders(){
-fetch(`https://localhost:44345/api/OrderOfCustomer/myorders/${userId}`)
+fetch(`https://ecommerce21-1.onrender.com/api/OrderOfCustomer/myorders/${userId}`)
 .then(r=>r.json())
 .then(data => {
 
@@ -171,7 +171,7 @@ fetch(`https://localhost:44345/api/OrderOfCustomer/myorders/${userId}`)
 
 /* DOWNLOAD INVOICE */
 function downloadInvoice(orderId){
-    window.open(`https://localhost:44345/api/Invoice/invoice/${orderId}`, '_blank');
+    window.open(`https://ecommerce21-1.onrender.com/api/Invoice/invoice/${orderId}`, '_blank');
 }
 
 /* AUTO REFRESH (LIVE UPDATE) */

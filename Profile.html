@@ -94,7 +94,7 @@ if (!userId) {
     window.location.href = "login.html";
 }
 /* USER DATA */
-fetch(`https://localhost:44345/api/User/${userId}`)
+fetch(`https://ecommerce21-1.onrender.com/api/User/${userId}`)
 .then(res => res.json())
 .then(user => {
     document.getElementById("userInfo").innerHTML = `
@@ -108,7 +108,7 @@ fetch(`https://localhost:44345/api/User/${userId}`)
     `;
 });
 /* ORDERS DATA */
-fetch(`https://localhost:44345/api/OrderOfCustomer/myorders/${userId}`)
+fetch(`https://ecommerce21-1.onrender.com/api/OrderOfCustomer/myorders/${userId}`)
 .then(res => res.json())
 .then(data => {
     let html = "";

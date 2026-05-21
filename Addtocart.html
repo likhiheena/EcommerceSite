@@ -207,7 +207,7 @@ function openCheckout(){
 }
 /* LOAD ADDRESSES */
 // function loadUserDetails(){
-//     fetch(`https://localhost:44345/api/UserAddress/user/${userId}`)
+//     fetch(`https://ecommerce21-1.onrender.com/api/UserAddress/user/${userId}`)
 //     .then(r=>r.json())
 //     .then(data=>{
 //         userAddresses = data;
@@ -230,7 +230,7 @@ function cancelAddress(){
     document.getElementById("newPhone").value = "";
 }
 function loadUserDetails(){
-    fetch(`https://localhost:44345/api/UserAddress/user/${userId}`)
+    fetch(`https://ecommerce21-1.onrender.com/api/UserAddress/user/${userId}`)
     .then(r=>r.json())
     .then(data=>{
         userAddresses = data;
@@ -268,7 +268,7 @@ function showSelectedAddress(){
 // function saveNewAddress(){
 //     let addr = document.getElementById("newAddress").value;
 //     let phone = document.getElementById("newPhone").value;
-//     fetch("https://localhost:44345/api/UserAddress/add",{
+//     fetch("https://ecommerce21-1.onrender.com/api/UserAddress/add",{
 //         method:"POST",
 //         headers:{ "Content-Type":"application/json" },
 //         body: JSON.stringify({
@@ -286,7 +286,7 @@ function saveNewAddress(){
         alert("Please enter address and phone number");
         return;
     }
-    fetch("https://localhost:44345/api/UserAddress/add",{
+    fetch("https://ecommerce21-1.onrender.com/api/UserAddress/add",{
         method:"POST",
         headers:{ "Content-Type":"application/json" },
         body: JSON.stringify({
@@ -303,7 +303,7 @@ function saveNewAddress(){
 
 /* COUPON */
 // function loadCoupons(){
-//     fetch("https://localhost:44345/api/OrderOfCustomer/get-coupons")
+//     fetch("https://ecommerce21-1.onrender.com/api/OrderOfCustomer/get-coupons")
 //     .then(r=>r.json())
 //     .then(data=>{
 //         let dropdown = document.getElementById("couponList");
@@ -321,7 +321,7 @@ function saveNewAddress(){
 // }
 
 function loadCoupons(){
-    fetch("https://localhost:44345/api/OrderOfCustomer/get-coupons")
+    fetch("https://ecommerce21-1.onrender.com/api/OrderOfCustomer/get-coupons")
     .then(r=>r.json())
     .then(data=>{
         let list = document.getElementById("couponOptions");
@@ -340,7 +340,7 @@ function showMsg(msg,color){
 }
 function applyCoupon(){
   let code = document.getElementById("couponInput").value;
-    fetch(`https://localhost:44345/api/OrderOfCustomer/check-coupon/${code}`)
+    fetch(`https://ecommerce21-1.onrender.com/api/OrderOfCustomer/check-coupon/${code}`)
     .then(r=>r.json())
     .then(data=>{
         let total = cart.reduce((s,i)=>s+i.price*i.quantity,0);
@@ -359,7 +359,7 @@ function placeOrder(){
     let index = document.getElementById("addressList").value;
     let a = userAddresses[index];
 
-    fetch("https://localhost:44345/api/OrderOfCustomer/fromcart",{
+    fetch("https://ecommerce21-1.onrender.com/api/OrderOfCustomer/fromcart",{
         method:"POST",
         headers:{ "Content-Type":"application/json" },
         body: JSON.stringify({

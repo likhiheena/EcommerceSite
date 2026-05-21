@@ -188,7 +188,7 @@ function botReply(msg) {
 }
 /*  PRODUCTS */
 function getProducts() {
-    fetch("https://localhost:44345/api/Products")
+    fetch("https://ecommerce21-1.onrender.com/api/Products")
     .then(res => res.json())
     .then(data => {
         let text = " Products:\n\n";
@@ -203,7 +203,7 @@ function getProducts() {
 
 /*  ALL ORDERS */
 function getOrders(userId) {
-    fetch(`https://localhost:44345/api/OrderOfCustomer/myorders/${userId}`)
+    fetch(`https://ecommerce21-1.onrender.com/api/OrderOfCustomer/myorders/${userId}`)
     .then(res => res.json())
     .then(data => {
 
@@ -234,7 +234,7 @@ function getLatestOrder() {
         return;
     }
 
-    fetch(`https://localhost:44345/api/OrderOfCustomer/myorders/${userId}`)
+    fetch(`https://ecommerce21-1.onrender.com/api/OrderOfCustomer/myorders/${userId}`)
     .then(res => res.json())
     .then(data => {
 
@@ -257,7 +257,7 @@ function getLatestOrder() {
 
 /* 🎁 COUPONS */
 function getCoupons() {
-    fetch("https://localhost:44345/api/OrderOfCustomer/get-coupons")
+    fetch("https://ecommerce21-1.onrender.com/api/OrderOfCustomer/get-coupons")
     .then(res => res.json())
     .then(data => {
 

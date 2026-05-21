@@ -84,7 +84,7 @@
 <script>
 
 //  STEP 1: LOAD CATEGORIES
-fetch("https://localhost:44345/api/Category")
+fetch("https://ecommerce21-1.onrender.com/api/Category")
 .then(res => res.json())
 .then(data => {
 
@@ -106,7 +106,7 @@ fetch("https://localhost:44345/api/Category")
 //  STEP 2: FILTER PRODUCTS
 
 function filterByCategory(categoryId) {
-    fetch(`https://localhost:44345/api/Products?categoryId=${categoryId}`)
+    fetch(`https://ecommerce21-1.onrender.com/api/Products?categoryId=${categoryId}`)
     .then(res => res.json())
     .then(data => {
         let container = document.getElementById("product-list");
